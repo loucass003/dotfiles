@@ -8,7 +8,6 @@
   pkgs,
   lib,
   modulesPath,
-  pkgs-stable,
   ...
 }:
 
@@ -17,8 +16,7 @@
   imports = [
     (modulesPath + "/installer/scan/not-detected.nix")
     ../config-commons.nix
-    # ../../nixos/niri
-    ../../nixos/hyprland
+    ../../nixos/gnome
     ../../nixos/syncthing.nix
   ];
 
@@ -74,17 +72,6 @@
   nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
   hardware.cpu.amd.updateMicrocode = lib.mkDefault config.hardware.enableRedistributableFirmware;
 
-  services.xserver = {
-    enable = true;
-    videoDrivers = [
-      "amdgpu"
-    ];
-    xkb = {
-      layout = "us";
-      variant = "";
-    };
-  };
-
   hardware.graphics = {
     enable = true;
     enable32Bit = true;
@@ -92,15 +79,21 @@
 
   services.thermald.enable = true;
 
+  security.pam.services.sudo.fprintAuth = true;
+  security.pam.services.polkit-1.fprintAuth = true;
+
   hardware.enableRedistributableFirmware = true;
 
   boot.kernelParams = [
-    # This is the "Magic Fix" for the NuPhy/Power limit issue without touching Monitors
-    "usbcore.quirks=19f5:32f5:bk,0d8c:0102:bk"
+    # NuPhy keyboard + USB audio: ignore power requirements; Framework 16 keyboard+touchpad: no autosuspend
+    "usbcore.quirks=19f5:32f5:bk,0d8c:0102:bk,32ac:0012:bk,32ac:0014:bk"
     "usbcore.autosuspend=-1"
 
     # Thunderbolt eGPU: disable PCIe power state management (D3cold link failures)
     "pcie_port_pm=off"
+
+    # AMD platform: prefer deep sleep (S3) over s2idle to avoid spurious wakeups
+    "mem_sleep_default=deep"
   ];
 
   boot.extraModprobeConfig = ''
@@ -109,7 +102,6 @@
 
     options v4l2loopback devices=1 video_nr=1 card_label="OBS Cam" exclusive_caps=1
 
-    options quirks=0x100 trace=1
   '';
 
   # If you want to keep udev rules, use this modernized version 
@@ -120,26 +112,13 @@
 
     # Disable autosuspend for the Ugreen Dock controller itself
     ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="3188", ATTR{idProduct}=="5335", TEST=="power/control", ATTR{power/control}="on"
+
+    # Framework 16 Input Cover: keyboard (0012) and numpad (0014) — prevent random disconnect on power transitions
+    ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="32ac", ATTR{idProduct}=="0012", TEST=="power/control", ATTR{power/control}="on"
+    ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="32ac", ATTR{idProduct}=="0014", TEST=="power/control", ATTR{power/control}="on"
   '';
 
   boot.loader.grub.configurationLimit = 20;
-
-  # Define a user account. Don't forget to set a password with ‘passwd’.
-  users.users.llelievr = {
-    isNormalUser = true;
-    description = "llelievr";
-    extraGroups = [
-      "networkmanager"
-      "wheel"
-      "audio"
-      "docker"
-      "dialout"
-      "kvm"
-      "adbusers"
-      # "libvirtd"
-    ];
-    shell = pkgs.zsh;
-  };
 
   networking.firewall.enable = false;
   networking.enableIPv6 = false;

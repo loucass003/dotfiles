@@ -24,16 +24,12 @@
       "https://cache.nixos.org"
       "https://nix-community.cachix.org"
       "https://cache.garnix.io"
-      "https://noctalia.cachix.org"
-      "https://niri.cachix.org"
       "https://claude-code.cachix.org"
     ];
     trusted-public-keys = [
       "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="
       "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
       "cache.garnix.io:CTFPyKSLcx5RMJKfLo5EEPUObbA78b0YQ2DTCJXqr9g="
-      "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="
-      "niri.cachix.org-1:Wv0OmO7PsuocRKzfDoJ3mulSl7Z6oezYhGhR+3W2964="
       "claude-code.cachix.org-1:YeXf2aNu7UTX8Vwrze0za1WEDS+4DuI2kVeWEE4fsRk="
     ];
   };
@@ -187,9 +183,31 @@
     };
   };
   hardware.xpadneo.enable = true;
-  services.blueman.enable = true;
-
   services.teamviewer.enable = true;
+
+  services.xserver = {
+    enable = true;
+    videoDrivers = [ "amdgpu" ];
+    xkb = {
+      layout = "us";
+      variant = "";
+    };
+  };
+
+  users.users.llelievr = {
+    isNormalUser = true;
+    description = "llelievr";
+    extraGroups = [
+      "networkmanager"
+      "wheel"
+      "audio"
+      "docker"
+      "dialout"
+      "kvm"
+      "adbusers"
+    ];
+    shell = pkgs.zsh;
+  };
 
   services.udev.extraRules = ''
     ## SlimeVR
@@ -200,8 +218,6 @@
   # Disable autologin to avoid session conflicts
   services.displayManager.autoLogin.enable = false;
   services.getty.autologinUser = null;
-
-  programs.ssh.startAgent = true;
 
   # This value determines the NixOS release from which the default
   # settings for stateful data, like file locations and database versions

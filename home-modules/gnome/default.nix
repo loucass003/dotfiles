@@ -20,11 +20,27 @@
     hicolor-icon-theme
     gjs
     glib
+    albert
 
     gnomeExtensions.pip-on-top
     gnomeExtensions.auto-power-profile
     gnomeExtensions.appindicator
   ];
+
+systemd.user.services.albert = {
+    Unit = {
+      Description = "Albert application launcher";
+      After = [ "graphical-session.target" ];
+    };
+    Service = {
+      ExecStart = "${pkgs.albert}/bin/albert";
+      Restart = "on-failure";
+      RestartSec = 3;
+    };
+    Install = {
+      WantedBy = [ "graphical-session.target" ];
+    };
+  };
 
   xdg = {
     enable = true;
@@ -73,8 +89,38 @@
       "org/gnome/shell/keybindings" = {
         show-screenshot-ui = [ "Print" ];
       };
+"org/gnome/desktop/wm/keybindings" = {
+        switch-input-source = [];
+        switch-input-source-backward = [];
+      };
+      "org/gnome/settings-daemon/plugins/media-keys" = {
+        custom-keybindings = [
+          "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom0/"
+          "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom1/"
+        ];
+      };
+      "org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom0" = {
+        name = "Albert Launcher";
+        command = "albert show";
+        binding = "<Super>space";
+      };
+      "org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom1" = {
+        name = "Albert Clipboard";
+        command = "albert show 'clipboard '";
+        binding = "<Super>c";
+      };
       "org/gnome/desktop/interface" = {
         color-scheme = "prefer-dark";
+        font-name = "Noto Sans 11";
+        document-font-name = "Noto Sans 11";
+        monospace-font-name = "FiraCode Nerd Font 11";
+      };
+      "org/gnome/desktop/peripherals/keyboard" = {
+        numlock-state = "on";
+      };
+      "org/gnome/desktop/wm/preferences" = {
+        mouse-button-modifier = "<Super>";
+        resize-with-right-button = true;
       };
       "org/gnome/shell" = {
         favorite-apps = [
@@ -92,7 +138,7 @@
           appindicator.extensionUuid
         ];
       };
-      "org/gnome/mutter" = {
+"org/gnome/mutter" = {
         experimental-features = [
           "scale-monitor-framebuffer" # Enables fractional scaling (125% 150% 175%)
           "variable-refresh-rate" # Enables Variable Refresh Rate (VRR) on compatible displays
@@ -104,17 +150,13 @@
 
   gtk = {
     enable = true;
-    theme = {
-      name = "Adwaita-dark";
-      package = pkgs.gnome-themes-extra;
-    };
   };
 
   qt = {
     enable = true;
-    platformTheme.name = "Adwaita-dark";
+    platformTheme.name = "adwaita";
     style = {
-      name = "Adwaita-dark";
+      name = "adwaita-dark";
       package = pkgs.adwaita-qt;
     };
   };

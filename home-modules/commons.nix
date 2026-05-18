@@ -19,6 +19,7 @@ let
     });
 
   discord-wl = enableWayland pkgs.discord "discord";
+  spotify-wl = enableWayland pkgs.spotify "spotify";
 in
 {
 
@@ -78,18 +79,15 @@ in
 
     easyeffects
     pwvucontrol
-    # helvum
     crosspipe
     roomeqwizard
     alsa-utils
     ledfx
 
     orca-slicer
-    # bottles
     sidequest
     gamescope
     bambu-studio
-    # lutris
     parsec-bin
     blender
     (plex-desktop.override {
@@ -97,7 +95,7 @@ in
         QT_STYLE_OVERRIDE = "default";
       };
     })
-    spotify
+    spotify-wl
     (
       (prismlauncher.override {
         additionalPrograms = [
@@ -123,10 +121,7 @@ in
     direnv
     inputs.affinity-nix.packages.${pkgs.system}.v3
 
-    inputs.hytale-launcher.packages.${pkgs.system}.default
-
-    # davinci-resolve
-    kdePackages.kdenlive
+kdePackages.kdenlive
 
     rpi-imager
 
@@ -153,11 +148,25 @@ in
     codex
   ];
 
+  xdg.configFile."autostart/spotify.desktop".text = ''
+    [Desktop Entry]
+    Type=Application
+    Name=Spotify
+    Exec=${spotify-wl}/bin/spotify
+    X-GNOME-Autostart-enabled=true
+  '';
+
+  xdg.configFile."autostart/discord.desktop".text = ''
+    [Desktop Entry]
+    Type=Application
+    Name=Discord
+    Exec=${discord-wl}/bin/discord
+    X-GNOME-Autostart-enabled=true
+  '';
+
   programs.obs-studio = {
     enable = true;
     plugins = with pkgs-stable.obs-studio-plugins; [
-      # obs-ndi
-      # inputs.distroav.packages.${pkgs.system}.distroav
     ];
   };
 
@@ -175,6 +184,16 @@ in
 
   programs.vscode = {
     enable = true;
+  };
+
+  fonts.fontconfig = {
+    enable = true;
+    defaultFonts = {
+      sansSerif = [ "Noto Sans" "Noto Sans CJK JP" ];
+      serif = [ "Noto Serif" "Noto Serif CJK JP" ];
+      monospace = [ "FiraCode Nerd Font" "Noto Sans CJK JP" ];
+      emoji = [ "Noto Color Emoji" ];
+    };
   };
 
   programs.brave = {

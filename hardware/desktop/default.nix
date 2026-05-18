@@ -16,8 +16,7 @@
   imports = [
     (modulesPath + "/installer/scan/not-detected.nix")
     ../config-commons.nix
-    # ../../nixos/kde
-    ../../nixos/hyprland
+    ../../nixos/gnome
     ../../nixos/webdav.nix
     ../../nixos/syncthing.nix
   ];
@@ -85,32 +84,6 @@
 
   nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
   hardware.cpu.amd.updateMicrocode = lib.mkDefault config.hardware.enableRedistributableFirmware;
-
-  services.xserver = {
-    enable = true;
-    videoDrivers = [ "amdgpu" ];
-    xkb = {
-      layout = "us";
-      variant = "";
-    };
-  };
-
-  # Define a user account. Don't forget to set a password with ‘passwd’.
-  users.users.llelievr = {
-    isNormalUser = true;
-    description = "llelievr";
-    extraGroups = [
-      "networkmanager"
-      "wheel"
-      "audio"
-      "docker"
-      "dialout"
-      "kvm"
-      "adbusers"
-      # "libvirtd"
-    ];
-    shell = pkgs.zsh;
-  };
 
   networking.firewall.enable = false;
   networking.enableIPv6 = false; # teamviewer hate ipv6 ....

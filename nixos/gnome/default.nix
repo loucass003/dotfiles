@@ -12,6 +12,11 @@
     gdm = {
       enable = true;
       wayland = true;
+      settings = {
+        "org/gnome/desktop/peripherals/keyboard" = {
+          numlock-state = "on";
+        };
+      };
     };
   };
 
@@ -22,6 +27,13 @@
   };
 
   services.gnome.games.enable = false;
+  services.samba.enable = true;
+
+  services.avahi = {
+    enable = true;
+    nssmdns4 = true;
+    openFirewall = true;
+  };
 
   systemd = {
     user.services.polkit-gnome-authentication-agent-1 = {
