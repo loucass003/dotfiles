@@ -77,7 +77,7 @@
     enable32Bit = true;
   };
 
-  services.thermald.enable = true;
+  services.thermald.enable = false;
 
   security.pam.services.sudo.fprintAuth = true;
   security.pam.services.polkit-1.fprintAuth = true;
@@ -88,12 +88,6 @@
     # NuPhy keyboard + USB audio: ignore power requirements; Framework 16 keyboard+touchpad: no autosuspend
     "usbcore.quirks=19f5:32f5:bk,0d8c:0102:bk,32ac:0012:bk,32ac:0014:bk"
     "usbcore.autosuspend=-1"
-
-    # Thunderbolt eGPU: disable PCIe power state management (D3cold link failures)
-    "pcie_port_pm=off"
-
-    # AMD platform: prefer deep sleep (S3) over s2idle to avoid spurious wakeups
-    "mem_sleep_default=deep"
   ];
 
   boot.extraModprobeConfig = ''
@@ -116,6 +110,9 @@
     # Framework 16 Input Cover: keyboard (0012) and numpad (0014) — prevent random disconnect on power transitions
     ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="32ac", ATTR{idProduct}=="0012", TEST=="power/control", ATTR{power/control}="on"
     ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="32ac", ATTR{idProduct}=="0014", TEST=="power/control", ATTR{power/control}="on"
+
+    # Samsung 990 Pro (144d:a80c): keep PCIe link powered — D3cold resume causes 10s timeout and I/O errors
+    ACTION=="add", SUBSYSTEM=="pci", ATTR{vendor}=="0x144d", ATTR{device}=="0xa80c", ATTR{power/control}="on"
   '';
 
   boot.loader.grub.configurationLimit = 20;

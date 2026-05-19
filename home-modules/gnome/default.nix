@@ -92,6 +92,8 @@ systemd.user.services.albert = {
 "org/gnome/desktop/wm/keybindings" = {
         switch-input-source = [];
         switch-input-source-backward = [];
+        toggle-maximized = [ "<Super>f" ];
+        close = [ "<Super><Shift>q" ];
       };
       "org/gnome/settings-daemon/plugins/media-keys" = {
         custom-keybindings = [
