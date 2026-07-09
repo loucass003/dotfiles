@@ -76,7 +76,7 @@
       nixosConfigurations.laptop = mkNixosConfiguration {
         hostname = "llelievr-fw";
         modules = [
-          inputs.nixos-hardware.nixosModules.framework-16-7040-amd
+          inputs.nixos-hardware.nixosModules.framework-16-amd-ai-300-series
           ./hardware/laptop/default.nix
           { home-manager.users.llelievr = import ./hardware/home/llelievr/default.nix; }
         ];

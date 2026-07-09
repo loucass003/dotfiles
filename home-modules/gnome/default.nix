@@ -89,7 +89,7 @@ systemd.user.services.albert = {
       "org/gnome/shell/keybindings" = {
         show-screenshot-ui = [ "Print" ];
       };
-"org/gnome/desktop/wm/keybindings" = {
+      "org/gnome/desktop/wm/keybindings" = {
         switch-input-source = [];
         switch-input-source-backward = [];
         toggle-maximized = [ "<Super>f" ];
@@ -140,12 +140,19 @@ systemd.user.services.albert = {
           appindicator.extensionUuid
         ];
       };
-"org/gnome/mutter" = {
+      "org/gnome/mutter" = {
         experimental-features = [
           "scale-monitor-framebuffer" # Enables fractional scaling (125% 150% 175%)
           "variable-refresh-rate" # Enables Variable Refresh Rate (VRR) on compatible displays
           # "xwayland-native-scaling" # Scales Xwayland applications to look crisp on HiDPI screens
         ];
+      };
+      "org/gnome/mutter/wayland" = {
+        # Auto (0) derives this from the highest monitor scale, so it silently
+        # flips between 1 and 2 as displays come and go, and every X11 app's
+        # scale moves with it. Pin it: jetbrains uiScale=2 depends on this.
+        # Must be a float -- the schema types this key as a double.
+        xwayland-scaling-factor = 2.0;
       };
     };
   };

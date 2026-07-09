@@ -20,6 +20,32 @@ let
 
   discord-wl = enableWayland pkgs.discord "discord";
   spotify-wl = enableWayland pkgs.spotify "spotify";
+
+  # JBR's Wayland toolkit spawns popups at wrong positions when the main window
+  # sits on a monitor right of the origin. Broken since jetbrains.jdk
+  # 25.0.2-b432.48; still unfixed upstream (JBR-10424, nixpkgs#530364).
+  # Pin these IDEs to XWayland until it lands.
+  #
+  # Wrapped from outside rather than via the builder's extraWrapperArgs: that arg
+  # is in excludeDrvArgNames, so overrideAttrs never reaches extendDrvArgs and the
+  # flag would silently vanish.
+  forceXToolkit =
+    drv: bin:
+    pkgs.symlinkJoin {
+      name = "${drv.pname}-xtoolkit";
+      paths = [ drv ];
+      nativeBuildInputs = [ pkgs.makeWrapper ];
+      # XToolkit ignores Xft.dpi, so it renders 1:1 into Xwayland's 2x coordinate
+      # space and mutter halves it. uiScale=2 matches xwayland-scaling-factor,
+      # which mutter then downsamples to each monitor's scale.
+      postBuild = ''
+        wrapProgram $out/bin/${bin} \
+          --add-flags "-Dawt.toolkit.name=XToolkit" \
+          --add-flags "-Dsun.java2d.uiScale.enabled=true" \
+          --add-flags "-Dsun.java2d.uiScale=2"
+      '';
+      inherit (drv) meta;
+    };
 in
 {
 
@@ -87,7 +113,7 @@ in
     orca-slicer
     sidequest
     gamescope
-    bambu-studio
+    # bambu-studio
     parsec-bin
     blender
     (plex-desktop.override {
@@ -114,14 +140,14 @@ in
 
     proton-pass
 
-    jetbrains.idea
-    jetbrains.datagrip
+    (forceXToolkit jetbrains.idea "idea")
+    (forceXToolkit jetbrains.datagrip "datagrip")
     slimevr
 
     direnv
-    inputs.affinity-nix.packages.${pkgs.system}.v3
+#    inputs.affinity-nix.packages.${pkgs.system}.v3
 
-kdePackages.kdenlive
+    kdePackages.kdenlive
 
     rpi-imager
 
@@ -146,6 +172,7 @@ kdePackages.kdenlive
     '')
 
     codex
+    lmstudio
   ];
 
   xdg.configFile."autostart/spotify.desktop".text = ''

@@ -76,67 +76,113 @@
     rtkit.enable = true;
     polkit.enable = true;
   };
-
   services.pipewire = {
     enable = true;
-
-    # Optional but commonly needed:
     alsa.enable = true;
     alsa.support32Bit = true;
     pulse.enable = true;
     jack.enable = true;
 
-    # Add the loopback configuration
-    extraConfig.pipewire = {
-      "10-my-loop-2" = {
-        "context.modules" = [
-          {
-            name = "libpipewire-module-loopback";
-            args = {
-              "audio.position" = [
-                "FL"
-                "FR"
-              ];
-              "capture.props" = {
-                "media.class" = "Audio/Sink";
-                "node.name" = "myloop";
-                "node.description" = "MyLoop";
+    # Unified Configuration for Pipewire Daemons
+    extraConfig = {
+      # Global Pipewire Audio Server Properties & Your Custom Loopback
+      pipewire = {
+        "99-balanced" = {
+          "context.properties" = {
+            "default.clock.rate" = 48000;
+            "default.clock.quantum" = 768;
+            "default.clock.min-quantum" = 512;
+            "default.clock.max-quantum" = 1536;
+          };
+        };
+        "99-my-lfe-loopback" = {
+          "context.modules" = [
+            {
+              name = "libpipewire-module-loopback";
+              args = {
+                "audio.position" = [ "FL" "FR" ];
+                "capture.props" = {
+                  "media.class" = "Audio/Sink";
+                  "node.name" = "myloop";
+                  "node.description" = "MyLoop";
+                };
+                "playback.props" = {
+                  "node.name" = "myloop_playback";
+                  "node.description" = "MyLoop_Playback";
+                  "node.target" = "alsa_output.usb-0d8c_USB_Sound_Device-00.analog-surround-51";
+                  
+                  # Target the exact hardware pins for a 4-channel front/rear map
+                  "audio.position" = [ "FL" "FR" "RL" "RR" ];
+                  "audio.rate" = 48000;
+                  
+                  # Simple method forces a raw front-to-rear channel mirror bypass
+                  "channelmix.normalize" = false;
+                  "channelmix.upmix" = true;
+                  "channelmix.upmix-method" = "simple"; 
+                };
               };
-              "playback.props" = {
-                "node.name" = "myloop_playback";
-                "node.description" = "MyLoop_Playback";
-                "node.target" = "@DEFAULT_AUDIO_SINK@";
-                "audio.position" = [
-                  "FL"
-                  "FR"
-                  "LFE"
-                ];
-                "audio.rate" = 48000;
-                # Add LFE mixing properties here
-                "channelmix.normalize" = false;
-                "channelmix.mix-lfe" = true;
-                "channelmix.lfe-cutoff" = 150;
-                "channelmix.upmix" = true;
-              };
-            };
-          }
-        ];
+            }
+          ];
+        };
+      };
+
+      # Native PulseAudio Compatibility Server Configuration
+      pipewire-pulse = {
+        "99-pulse" = {
+          "pulse.properties" = {
+            "flat-volumes" = false;
+          };
+        };
       };
     };
-  };
 
-  services.pipewire.extraConfig.pipewire."99-balanced" = {
-    context.properties = {
-      default.clock.rate = 48000;
-      default.clock.quantum = 768;
-      default.clock.min-quantum = 512;
-      default.clock.max-quantum = 1536;
+    # Unified Configuration for the WirePlumber Session Manager
+    wireplumber = {
+      enable = true;
+      
+      # Setting up custom runtime tweaks
+      extraConfig = {
+        "10-bluetooth" = {
+          "wireplumber.settings" = {
+            "bluetooth.autoswitch-to-headset-profile" = false;
+          };
+          "monitor.bluez.rules" = [
+            {
+              matches = [ { "device.name" = "bluez_card.C8_7B_23_59_F4_75"; } ];
+              actions = {
+                update-props = {
+                  "bluez5.auto-connect" = [ "a2dp_sink" ];
+                  "device.profile" = "a2dp-sink";
+                };
+              };
+            }
+          ];
+        };
+      };
+
+      # Forcing Alsa properties over the nix store derivation layer
+      configPackages = [
+        (pkgs.writeTextDir "share/wireplumber/wireplumber.conf.d/51-force-surround.conf" ''
+          monitor.alsa.rules = [
+            {
+              matches = [
+                {
+                  "device.name" = "alsa_card.usb-0d8c_USB_Sound_Device-00"
+                }
+              ]
+              actions = {
+                update-props = {
+                  "device.profile" = "output:analog-surround-51+input:analog-stereo"
+                }
+              }
+            }
+          ]
+        '')
+      ];
     };
   };
 
-  services.pipewire.extraConfig.pipewire-pulse."99-pulse" = {
-    pulse.properties.flat.volumes = false;
-  };
+
 
   virtualisation = {
     docker = {
@@ -183,6 +229,7 @@
     };
   };
   hardware.xpadneo.enable = true;
+  services.blueman.enable = true;
   services.teamviewer.enable = true;
 
   services.xserver = {
