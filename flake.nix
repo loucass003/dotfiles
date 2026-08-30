@@ -21,6 +21,11 @@
     affinity-nix.url = "github:mrshmllow/affinity-nix";
 
     claude-code.url = "github:sadjow/claude-code-nix";
+
+    graphify = {
+      url = "path:./pkgs/graphify";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =

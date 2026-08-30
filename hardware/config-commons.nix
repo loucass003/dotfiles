@@ -10,6 +10,9 @@
 }:
 
 {
+  imports = [
+  ];
+
   # sops-nix: use each machine's SSH host key for runtime secret decryption.
   # Your personal age key (from .sops.yaml) is used when editing secrets.
   sops.age.sshKeyPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];
@@ -23,7 +26,6 @@
     substituters = [
       "https://cache.nixos.org"
       "https://nix-community.cachix.org"
-      "https://cache.garnix.io"
       "https://claude-code.cachix.org"
     ];
     trusted-public-keys = [
@@ -265,6 +267,7 @@
   # Disable autologin to avoid session conflicts
   services.displayManager.autoLogin.enable = false;
   services.getty.autologinUser = null;
+  services.tailscale.enable = true;
 
   # This value determines the NixOS release from which the default
   # settings for stateful data, like file locations and database versions

@@ -17,7 +17,6 @@
     (modulesPath + "/installer/scan/not-detected.nix")
     ../config-commons.nix
     ../../nixos/gnome
-    ../../nixos/webdav.nix
     ../../nixos/syncthing.nix
   ];
 
@@ -50,6 +49,17 @@
     options = [
       "fmask=0077"
       "dmask=0077"
+    ];
+  };
+
+  fileSystems."/steam" = {
+    device = "/dev/disk/by-uuid/08c3f643-56c3-4621-b3f4-db01942cc398";
+    fsType = "ext4";
+    options = [
+      "users"      # Allows users to mount/unmount
+      "nofail"     # Prevents boot failure if drive is missing
+      "rw"         # Read-Write permissions
+      "exec"
     ];
   };
 

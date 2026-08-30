@@ -11,7 +11,6 @@
   services.displayManager = {
     gdm = {
       enable = true;
-#      wayland = true;
       settings = {
         "org/gnome/desktop/peripherals/keyboard" = {
           numlock-state = "on";

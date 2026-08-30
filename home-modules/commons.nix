@@ -99,7 +99,7 @@ in
     ethtool
     pciutils # lspci
     usbutils # lsusb
-    gparted    
+    gparted
 
     wireplumber
 
@@ -145,7 +145,6 @@ in
     slimevr
 
     direnv
-#    inputs.affinity-nix.packages.${pkgs.system}.v3
 
     kdePackages.kdenlive
 
@@ -157,8 +156,6 @@ in
     mixxx
     steam-run
     obsidian
-    winboat
-    realvnc-vnc-viewer
 
     discord-wl
 
@@ -173,6 +170,7 @@ in
 
     codex
     lmstudio
+    inputs.graphify.packages.${pkgs.system}.default
   ];
 
   xdg.configFile."autostart/spotify.desktop".text = ''
@@ -216,9 +214,18 @@ in
   fonts.fontconfig = {
     enable = true;
     defaultFonts = {
-      sansSerif = [ "Noto Sans" "Noto Sans CJK JP" ];
-      serif = [ "Noto Serif" "Noto Serif CJK JP" ];
-      monospace = [ "FiraCode Nerd Font" "Noto Sans CJK JP" ];
+      sansSerif = [
+        "Noto Sans"
+        "Noto Sans CJK JP"
+      ];
+      serif = [
+        "Noto Serif"
+        "Noto Serif CJK JP"
+      ];
+      monospace = [
+        "FiraCode Nerd Font"
+        "Noto Sans CJK JP"
+      ];
       emoji = [ "Noto Color Emoji" ];
     };
   };
