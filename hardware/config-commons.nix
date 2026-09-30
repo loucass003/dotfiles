@@ -17,6 +17,13 @@
   # Your personal age key (from .sops.yaml) is used when editing secrets.
   sops.age.sshKeyPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];
 
+  # API key for the self-hosted omniroute gateway (used by `claude-omni`).
+  # Decrypted to /run/secrets/omniroute/api_key at activation.
+  sops.secrets."omniroute/api_key" = {
+    sopsFile = ../secrets/omniroute.yaml;
+    owner = "llelievr";
+  };
+
   nix.settings.experimental-features = [
     "nix-command"
     "flakes"
@@ -31,7 +38,6 @@
     trusted-public-keys = [
       "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="
       "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
-      "cache.garnix.io:CTFPyKSLcx5RMJKfLo5EEPUObbA78b0YQ2DTCJXqr9g="
       "claude-code.cachix.org-1:YeXf2aNu7UTX8Vwrze0za1WEDS+4DuI2kVeWEE4fsRk="
     ];
   };
@@ -182,7 +188,7 @@
               ]
               actions = {
                 update-props = {
-                  "device.profile" = "output:analog-surround-51+input:analog-stereo"
+                  "device.profile" = "output:analog-surround-41+input:analog-stereo"
                 }
               }
             }

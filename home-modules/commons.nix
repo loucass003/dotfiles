@@ -145,8 +145,6 @@ in
     (forceXToolkit jetbrains.datagrip "datagrip")
     slimevr
 
-    direnv
-
     kdePackages.kdenlive
 
     rpi-imager
@@ -168,6 +166,19 @@ in
       makeWrapper ${inputs.claude-code.packages.${pkgs.system}.claude-code}/bin/claude \
         $out/bin/claude \
         --prefix PATH : ${pkgs.nodejs}/bin
+    '')
+
+    (pkgs.runCommand "claude-omni" { buildInputs = [ pkgs.makeWrapper ]; } ''
+      mkdir -p $out/bin
+      makeWrapper ${inputs.claude-code.packages.${pkgs.system}.claude-code}/bin/claude \
+        $out/bin/claude-omni \
+        --prefix PATH : ${pkgs.nodejs}/bin \
+        --add-flags "--model opusplan" \
+        --run 'export ANTHROPIC_AUTH_TOKEN="$(cat /run/secrets/omniroute/api_key)"' \
+        --set ANTHROPIC_BASE_URL "http://100.85.76.26:20128" \
+        --set ANTHROPIC_DEFAULT_OPUS_MODEL "planning" \
+        --set ANTHROPIC_DEFAULT_SONNET_MODEL "executing" \
+        --set ANTHROPIC_DEFAULT_HAIKU_MODEL "executing"
     '')
 
     codex
@@ -208,6 +219,8 @@ in
       push.autoSetupRemote = true;
     };
   };
+
+  programs.gh.enable = true;
 
   programs.vscode = {
     enable = true;

@@ -39,6 +39,10 @@
 
   services.hardware.bolt.enable = true;
 
+  # eGPU (RX 7900 XTX via TB4 dock) already binds to amdgpu automatically.
+  # This flag rebuilds Blender with HIP so Cycles can use it.
+  nixpkgs.config.rocmSupport = true;
+
   boot.extraModulePackages = with config.boot.kernelPackages; [
     v4l2loopback
   ];
