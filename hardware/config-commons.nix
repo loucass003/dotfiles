@@ -102,7 +102,10 @@
             {
               name = "libpipewire-module-loopback";
               args = {
-                "audio.position" = [ "FL" "FR" ];
+                "audio.position" = [
+                  "FL"
+                  "FR"
+                ];
                 "capture.props" = {
                   "media.class" = "Audio/Sink";
                   "node.name" = "myloop";
@@ -112,15 +115,20 @@
                   "node.name" = "myloop_playback";
                   "node.description" = "MyLoop_Playback";
                   "node.target" = "alsa_output.usb-0d8c_USB_Sound_Device-00.analog-surround-51";
-                  
+
                   # Target the exact hardware pins for a 4-channel front/rear map
-                  "audio.position" = [ "FL" "FR" "RL" "RR" ];
+                  "audio.position" = [
+                    "FL"
+                    "FR"
+                    "RL"
+                    "RR"
+                  ];
                   "audio.rate" = 48000;
-                  
+
                   # Simple method forces a raw front-to-rear channel mirror bypass
                   "channelmix.normalize" = false;
                   "channelmix.upmix" = true;
-                  "channelmix.upmix-method" = "simple"; 
+                  "channelmix.upmix-method" = "simple";
                 };
               };
             }
@@ -141,7 +149,7 @@
     # Unified Configuration for the WirePlumber Session Manager
     wireplumber = {
       enable = true;
-      
+
       # Setting up custom runtime tweaks
       extraConfig = {
         "10-bluetooth" = {
@@ -183,8 +191,6 @@
       ];
     };
   };
-
-
 
   virtualisation = {
     docker = {
@@ -258,11 +264,9 @@
     shell = pkgs.zsh;
   };
 
-  services.udev.extraRules = ''
-    ## SlimeVR
-    SUBSYSTEM=="usb", ATTRS{idVendor}=="1209", ATTRS{idProduct}=="7690", MODE="0660", TAG+="uaccess"
-    SUBSYSTEM=="hidraw", ATTRS{idVendor}=="1209", ATTRS{idProduct}=="7690", MODE="0660", TAG+="uaccess"
-  '';
+  services.udev.packages = [
+    pkgs.slimevr
+  ];
 
   # Disable autologin to avoid session conflicts
   services.displayManager.autoLogin.enable = false;
@@ -277,4 +281,7 @@
   # (e.g. man configuration.nix or on https://nixos.org/nixos/options.html).
   system.stateVersion = "24.11"; # Did you read the comment?
 
+  hardware.graphics.extraPackages = with pkgs; [
+    rocmPackages.clr.icd
+  ];
 }

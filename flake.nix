@@ -20,7 +20,17 @@
 
     affinity-nix.url = "github:mrshmllow/affinity-nix";
 
+    wivrn-solarxr-rewrite = {
+      url = "github:WiVRn/WiVRn/sapphire/solarxr-rewrite";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     claude-code.url = "github:sadjow/claude-code-nix";
+
+    lmstudio = {
+      url = "github:Daaboulex/lmstudio-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
     graphify = {
       url = "path:./pkgs/graphify";
@@ -66,7 +76,8 @@
               home-manager.backupFileExtension = "hm-backup";
               home-manager.extraSpecialArgs = specialArgs;
             }
-          ] ++ modules;
+          ]
+          ++ modules;
         };
     in
     {

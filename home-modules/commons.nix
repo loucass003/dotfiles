@@ -113,6 +113,8 @@ in
     orca-slicer
     sidequest
     gamescope
+    mangohud
+    vulkan-tools
     # bambu-studio
     parsec-bin
     blender
@@ -136,7 +138,6 @@ in
         ];
       })
     )
-    steam
 
     proton-pass
 
@@ -160,6 +161,7 @@ in
     discord-wl
 
     android-studio
+    android-tools
 
     (pkgs.runCommand "claude-code-wrapped" { buildInputs = [ pkgs.makeWrapper ]; } ''
       mkdir -p $out/bin
@@ -169,8 +171,8 @@ in
     '')
 
     codex
-    lmstudio
-    inputs.graphify.packages.${pkgs.system}.default
+    # inputs.lmstudio.packages.${pkgs.system}.lmstudio
+    # inputs.graphify.packages.${pkgs.system}.default
   ];
 
   xdg.configFile."autostart/spotify.desktop".text = ''
