@@ -27,13 +27,36 @@
 
     claude-code.url = "github:sadjow/claude-code-nix";
 
+    llm-agents.url = "github:numtide/llm-agents.nix";
+
     lmstudio = {
       url = "github:Daaboulex/lmstudio-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    sapphiree = {
+      url = "git+https://codeberg.org/sapphiree/flake";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.home-manager.follows = "home-manager";
+    };
+
+    figma-desktop = {
+      url = "github:NAXLAB/figma-desktop-flake";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     graphify = {
       url = "path:./pkgs/graphify";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    kicad-mcp = {
+      url = "path:./pkgs/kicad-mcp";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    solidcraft = {
+      url = "github:tangency-labs/solidcraft";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
@@ -67,7 +90,10 @@
         nixpkgs.lib.nixosSystem {
           inherit system specialArgs;
           modules = [
-            { nixpkgs.config.allowUnfree = true; }
+            {
+              nixpkgs.config.allowUnfree = true;
+              nixpkgs.config.segger-jlink.acceptLicense = true;
+            }
             inputs.sops-nix.nixosModules.sops
             home-manager.nixosModules.home-manager
             {

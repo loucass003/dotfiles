@@ -42,12 +42,16 @@
     ];
   };
 
-  nix.gc = {
-    automatic = true;
-    dates = "weekly";
-    options = "--delete-older-than 30d";
-  };
   nix.optimise.automatic = true;
+
+  programs.nh = {
+    enable = true;
+    clean = {
+      enable = true;
+      dates = "weekly";
+      extraArgs = "--keep 5 --keep-since 30d";
+    };
+  };
 
   boot.kernelPackages = pkgs.linuxPackages_latest;
   boot.supportedFilesystems = [ "ntfs" ];
@@ -217,6 +221,8 @@
     vim # Do not forget to add an editor to edit configuration.nix! The Nano editor is also installed by default.
     wget
     git
+    nrfconnect
+    segger-jlink-headless
   ];
 
   fonts.enableDefaultPackages = true;
@@ -272,6 +278,8 @@
 
   services.udev.packages = [
     pkgs.slimevr
+    pkgs.nrf-udev
+    pkgs.segger-jlink-headless
   ];
 
   # Disable autologin to avoid session conflicts

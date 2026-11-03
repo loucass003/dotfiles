@@ -21,6 +21,8 @@
     ../../nixos/vr
   ];
 
+  programs.nh.flake = "/home/llelievr/dotfiles#desktop";
+
   boot.initrd.availableKernelModules = [
     "nvme"
     "xhci_pci"

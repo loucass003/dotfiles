@@ -18,6 +18,7 @@
     ../config-commons.nix
     ../../nixos/gnome
     ../../nixos/syncthing.nix
+    ../../nixos/vr
   ];
 
   boot.initrd.availableKernelModules = [
@@ -36,6 +37,8 @@
     "kvm-amd"
     "v4l2loopback"
   ];
+
+  programs.nh.flake = "/home/llelievr/dotfiles#laptop";
 
   services.hardware.bolt.enable = true;
 

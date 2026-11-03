@@ -21,6 +21,21 @@ let
   discord-wl = enableWayland pkgs.discord "discord";
   spotify-wl = enableWayland pkgs.spotify "spotify";
 
+  ltrace-nocheck = pkgs.ltrace.overrideAttrs (old: { doCheck = false; });
+
+  kicad-mcp = pkgs.runCommand "kicad-mcp" { buildInputs = [ pkgs.makeWrapper ]; } ''
+    mkdir -p $out/bin
+    makeWrapper ${inputs.kicad-mcp.packages.${pkgs.system}.default}/bin/kicad-mcp \
+      $out/bin/kicad-mcp \
+      --prefix PATH : ${pkgs.kicad}/bin
+  '';
+
+  kicad-mcp-config = builtins.toJSON {
+    mcpServers.kicad.command = "${kicad-mcp}/bin/kicad-mcp";
+  };
+
+  intellij-idea = (inputs.sapphiree.overlays.default pkgs pkgs).intellij-idea;
+
   # JBR's Wayland toolkit spawns popups at wrong positions when the main window
   # sits on a monitor right of the origin. Broken since jetbrains.jdk
   # 25.0.2-b432.48; still unfixed upstream (JBR-10424, nixpkgs#530364).
@@ -90,7 +105,7 @@ in
 
     # system call monitoring
     strace # system call monitoring
-    ltrace # library call monitoring
+    ltrace-nocheck # library call monitoring (checks disabled, sandbox-incompatible testsuite)
     lsof # list open files
 
     # system tools
@@ -111,7 +126,8 @@ in
     ledfx
 
     orca-slicer
-    sidequest
+    kicad
+    inputs.solidcraft.packages.${pkgs.system}.default
     gamescope
     mangohud
     vulkan-tools
@@ -141,7 +157,7 @@ in
 
     proton-pass
 
-    (forceXToolkit jetbrains.idea "idea")
+    (forceXToolkit intellij-idea "intellij-idea")
     (forceXToolkit jetbrains.datagrip "datagrip")
     slimevr
 
@@ -157,6 +173,8 @@ in
     obsidian
 
     discord-wl
+
+    inputs.figma-desktop.packages.${pkgs.system}.figma-desktop
 
     android-studio
     android-tools
@@ -181,10 +199,30 @@ in
         --set ANTHROPIC_DEFAULT_HAIKU_MODEL "executing"
     '')
 
+    # Claude Code on the local LM Studio server, with only the KiCad MCP loaded.
+    # Pass the LM Studio model id: claude-local --model <id>
+    (pkgs.runCommand "claude-local" { buildInputs = [ pkgs.makeWrapper ]; } ''
+      mkdir -p $out/bin
+      makeWrapper ${inputs.claude-code.packages.${pkgs.system}.claude-code}/bin/claude \
+        $out/bin/claude-local \
+        --prefix PATH : ${pkgs.nodejs}/bin \
+        --add-flags "--bare --strict-mcp-config --permission-mode default" \
+        --add-flags "--mcp-config ${pkgs.writeText "kicad-mcp.json" kicad-mcp-config}" \
+        --set ANTHROPIC_BASE_URL "http://localhost:1234" \
+        --set ANTHROPIC_API_KEY "lmstudio" \
+        --set CLAUDE_CODE_MAX_CONTEXT_TOKENS "64000" \
+        --set CLAUDE_CODE_MAX_OUTPUT_TOKENS "8000" \
+        --set MAX_THINKING_TOKENS "0"
+    '')
+
+    inputs.llm-agents.packages.${pkgs.system}.claude-desktop
+
     codex
-    # inputs.lmstudio.packages.${pkgs.system}.lmstudio
+    inputs.lmstudio.packages.${pkgs.system}.lmstudio
     # inputs.graphify.packages.${pkgs.system}.default
   ];
+
+  home.file.".lmstudio/mcp.json".text = kicad-mcp-config;
 
   xdg.configFile."autostart/spotify.desktop".text = ''
     [Desktop Entry]
