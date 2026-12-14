@@ -53,19 +53,19 @@ systemd.user.services.albert = {
         "application/rar" = "org.gnome.FileRoller.desktop";
         "application/7z" = "org.gnome.FileRoller.desktop";
         "application/*tar" = "org.gnome.FileRoller.desktop";
-        "text/html" = "brave-browser.desktop";
-        "x-scheme-handler/http" = "brave-browser.desktop";
-        "x-scheme-handler/https" = "brave-browser.desktop";
-        "x-scheme-handler/ftp" = "brave-browser.desktop";
-        "x-scheme-handler/chrome" = "brave-browser.desktop";
-        "x-scheme-handler/about" = "brave-browser.desktop";
-        "x-scheme-handler/unknown" = "brave-browser.desktop";
-        "application/x-extension-htm" = "brave-browser.desktop";
-        "application/x-extension-html" = "brave-browser.desktop";
-        "application/x-extension-shtml" = "brave-browser.desktop";
-        "application/xhtml+xml" = "brave-browser.desktop";
-        "application/x-extension-xhtml" = "brave-browser.desktop";
-        "application/x-extension-xht" = "brave-browser.desktop";
+        "text/html" = "vivaldi-stable.desktop";
+        "x-scheme-handler/http" = "vivaldi-stable.desktop";
+        "x-scheme-handler/https" = "vivaldi-stable.desktop";
+        "x-scheme-handler/ftp" = "vivaldi-stable.desktop";
+        "x-scheme-handler/chrome" = "vivaldi-stable.desktop";
+        "x-scheme-handler/about" = "vivaldi-stable.desktop";
+        "x-scheme-handler/unknown" = "vivaldi-stable.desktop";
+        "application/x-extension-htm" = "vivaldi-stable.desktop";
+        "application/x-extension-html" = "vivaldi-stable.desktop";
+        "application/x-extension-shtml" = "vivaldi-stable.desktop";
+        "application/xhtml+xml" = "vivaldi-stable.desktop";
+        "application/x-extension-xhtml" = "vivaldi-stable.desktop";
+        "application/x-extension-xht" = "vivaldi-stable.desktop";
       };
     };
     portal = {
@@ -126,7 +126,7 @@ systemd.user.services.albert = {
       };
       "org/gnome/shell" = {
         favorite-apps = [
-          "brave-browser.desktop"
+          "vivaldi-stable.desktop"
           "code.desktop"
           "org.gnome.Console.desktop"
           "spotify.desktop"
@@ -160,6 +160,14 @@ systemd.user.services.albert = {
   gtk = {
     enable = true;
   };
+
+  # Not gtk.gtk3.bookmarks: that makes the file a read-only store symlink and Nautilus couldn't edit it.
+  home.activation.nasBookmark = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    bookmarks=$HOME/.config/gtk-3.0/bookmarks
+    line="file:///mnt/nas Nas - Media"
+    mkdir -p "$(dirname "$bookmarks")"
+    grep -qxF "$line" "$bookmarks" 2>/dev/null || echo "$line" >> "$bookmarks"
+  '';
 
   qt = {
     enable = true;

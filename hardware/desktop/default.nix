@@ -18,6 +18,7 @@
     ../config-commons.nix
     ../../nixos/gnome
     ../../nixos/syncthing.nix
+    ../../nixos/smb-cache.nix
     ../../nixos/vr
   ];
 

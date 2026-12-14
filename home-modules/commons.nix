@@ -30,6 +30,22 @@ let
       --prefix PATH : ${pkgs.kicad}/bin
   '';
 
+  # Every pad click froze KiCad ~1 s per redraw: cross-probing repaints the GL
+  # canvas of an editor hidden behind the other one, mutter sends no frame
+  # callbacks for hidden surfaces, and Xwayland holds the vsynced swap on its
+  # 1000 ms fallback timer. vblank_mode=0 makes Mesa refuse the swap interval
+  # KiCad asks for, so swaps never wait.
+  kicad-novsync = pkgs.symlinkJoin {
+    name = "kicad-novsync";
+    paths = [ pkgs.kicad ];
+    nativeBuildInputs = [ pkgs.makeWrapper ];
+    postBuild = ''
+      for bin in kicad pcbnew eeschema gerbview pl_editor pcb_calculator bitmap2component; do
+        wrapProgram $out/bin/$bin --set vblank_mode 0
+      done
+    '';
+  };
+
   kicad-mcp-config = builtins.toJSON {
     mcpServers.kicad.command = "${kicad-mcp}/bin/kicad-mcp";
   };
@@ -126,12 +142,12 @@ in
     ledfx
 
     orca-slicer
-    kicad
+    kicad-novsync
     inputs.solidcraft.packages.${pkgs.system}.default
     gamescope
     mangohud
     vulkan-tools
-    # bambu-studio
+    bambu-studio
     parsec-bin
     blender
     (plex-desktop.override {
@@ -160,6 +176,10 @@ in
     (forceXToolkit intellij-idea "intellij-idea")
     (forceXToolkit jetbrains.datagrip "datagrip")
     slimevr
+
+    # Unity for VRChat worlds
+    unityhub
+    inputs.unity-cli.packages.${pkgs.system}.default
 
     kdePackages.kdenlive
 
@@ -217,12 +237,18 @@ in
 
     inputs.llm-agents.packages.${pkgs.system}.claude-desktop
 
-    codex
     inputs.lmstudio.packages.${pkgs.system}.lmstudio
     # inputs.graphify.packages.${pkgs.system}.default
+
+    ventoy
   ];
 
   home.file.".lmstudio/mcp.json".text = kicad-mcp-config;
+
+  xdg.configFile."kicad/10.0/colors/witchhazel.json".source = pkgs.fetchurl {
+    url = "https://raw.githubusercontent.com/theacodes/witchhazel/e297207c4cf196d4049a1e7920a24a1b8e6a0541/kicad/colors/witchhazel.json";
+    hash = "sha256-sWxK2uzpvnlvMI1ROKCu4ld+lldM+Xz4OIOoRybqtU8=";
+  };
 
   xdg.configFile."autostart/spotify.desktop".text = ''
     [Desktop Entry]
@@ -283,9 +309,8 @@ in
     };
   };
 
-  programs.brave = {
+  programs.vivaldi = {
     enable = true;
-    package = pkgs.brave;
     commandLineArgs = [
       "--enable-features=UseOzonePlatform"
       "--ozone-platform=wayland"
@@ -293,7 +318,6 @@ in
     ];
     extensions = [
       { id = "ghmbeldphafepmbegfdlkpapadhbakde"; }
-      { id = "eimadpbcbfnmbkopoojfekhnkhdbieeh"; }
     ];
   };
 }

@@ -221,8 +221,6 @@
     vim # Do not forget to add an editor to edit configuration.nix! The Nano editor is also installed by default.
     wget
     git
-    nrfconnect
-    segger-jlink-headless
   ];
 
   fonts.enableDefaultPackages = true;
@@ -279,13 +277,14 @@
   services.udev.packages = [
     pkgs.slimevr
     pkgs.nrf-udev
-    pkgs.segger-jlink-headless
   ];
 
   # Disable autologin to avoid session conflicts
   services.displayManager.autoLogin.enable = false;
   services.getty.autologinUser = null;
   services.tailscale.enable = true;
+
+
 
   # This value determines the NixOS release from which the default
   # settings for stateful data, like file locations and database versions

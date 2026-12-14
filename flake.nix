@@ -55,6 +55,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    unity-cli = {
+      url = "path:./pkgs/unity-cli";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     solidcraft = {
       url = "github:tangency-labs/solidcraft";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -92,7 +97,10 @@
           modules = [
             {
               nixpkgs.config.allowUnfree = true;
-              nixpkgs.config.segger-jlink.acceptLicense = true;
+              # Ventoy is flagged insecure for shipping prebuilt binary blobs
+              # (nixpkgs#404663). Match by name so version bumps keep working.
+              nixpkgs.config.allowInsecurePredicate =
+                pkg: builtins.elem (nixpkgs.lib.getName pkg) [ "ventoy" ];
             }
             inputs.sops-nix.nixosModules.sops
             home-manager.nixosModules.home-manager
